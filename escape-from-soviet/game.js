@@ -2,9 +2,10 @@
   'use strict';
 
   const canvas = document.getElementById('game-canvas');
+  const canvasContainer = document.getElementById('canvas-container');
   const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 960;
+  const H = 600;
 
   // HUD & Overlays
   const hudStage = document.getElementById('hud-stage');
@@ -114,13 +115,13 @@
         {
           x: 245,
           y: 90,
-          title: '極秘指令書 // 1943年 冬',
-          body: '「ドンバス炭田の喪失に伴い、ヴォルクタ第4炭鉱の採掘ノルマを倍増せよ。\n軍用トラック輸送隊は 02:00 にツンドラ氷雪路の第3検問所を通過する。」\n\n……独ソ戦のせいで、俺たちはここで死ぬまで石炭を掘らされるのか。',
+          title: '指令書1 // 1943年 冬',
+          body: '「ドンバス炭田の喪失に伴い、ヴォルクタ第4炭鉱の採掘ノルマを倍増せよ。」\n\n……死ぬまで石炭を掘らさせる気か...?',
         },
         {
           x: 705,
           y: 530,
-          title: 'NKVD 警備配置図・暗号鍵',
+          title: '指令書2',
           body: '「脱走者発生。ただちに捕捉せよ。またツンドラ補給路に軍用トラックが到着したので速やかに物資を受け取るように。」\n\n……この陸の孤島ヴォルクタから出るには軍用車を奪うしかないか...。',
         },
       ],
@@ -295,10 +296,14 @@
 
   function updateCamera(snap = false) {
     if (!player) return;
-    const viewW = W / CAMERA_ZOOM;
-    const viewH = H / CAMERA_ZOOM;
-    const targetX = Math.max(0, Math.min(W - viewW, player.x - viewW / 2));
-    const targetY = Math.max(0, Math.min(H - viewH, player.y - viewH / 2));
+    const viewW = canvas.width / CAMERA_ZOOM;
+    const viewH = canvas.height / CAMERA_ZOOM;
+    const targetX = viewW >= W
+      ? (W - viewW) / 2
+      : Math.max(0, Math.min(W - viewW, player.x - viewW / 2));
+    const targetY = viewH >= H
+      ? (H - viewH) / 2
+      : Math.max(0, Math.min(H - viewH, player.y - viewH / 2));
     if (snap) {
       camX = targetX;
       camY = targetY;
@@ -306,6 +311,40 @@
       camX += (targetX - camX) * 0.14;
       camY += (targetY - camY) * 0.14;
     }
+  }
+
+  function resizeCanvas() {
+    const isMobileLayout = window.matchMedia('(pointer: coarse), (max-width: 900px)').matches;
+    if (!isMobileLayout || !canvasContainer) {
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
+    } else {
+      const rect = canvasContainer.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const aspect = rect.height / rect.width;
+        const baseShort = 520;
+        let nextW;
+        let nextH;
+        if (rect.width <= rect.height) {
+          nextW = baseShort;
+          nextH = Math.round(nextW * aspect);
+        } else {
+          nextH = baseShort;
+          nextW = Math.round(nextH / aspect);
+        }
+        if (canvas.width !== nextW || canvas.height !== nextH) {
+          canvas.width = nextW;
+          canvas.height = nextH;
+        }
+      }
+    }
+    for (const s of snow) {
+      s.x = Math.random() * canvas.width;
+      s.y = Math.random() * canvas.height;
+    }
+    updateCamera(true);
   }
 
   // Input state
@@ -327,6 +366,9 @@
   function showOverlay(name) {
     Object.values(overlays).forEach((el) => el.classList.remove('active'));
     if (name && overlays[name]) overlays[name].classList.add('active');
+    const isPlaying = !name;
+    document.documentElement.classList.toggle('is-playing', isPlaying);
+    document.body.classList.toggle('is-playing', isPlaying);
   }
 
   function formatTime(sec) {
@@ -536,10 +578,10 @@
     for (const s of snow) {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      if (s.x < 0) s.x += W;
-      if (s.y > H) {
-        s.y -= H;
-        s.x = Math.random() * W;
+      if (s.x < 0) s.x += canvas.width;
+      if (s.y > canvas.height) {
+        s.y -= canvas.height;
+        s.x = Math.random() * canvas.width;
       }
     }
 
@@ -845,7 +887,7 @@
   function render() {
     // Snowy Ground
     ctx.fillStyle = '#1b2631';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.save();
     ctx.scale(CAMERA_ZOOM, CAMERA_ZOOM);
@@ -1136,7 +1178,7 @@
       // Compact Minimap (top-right)
       const mmW = 144;
       const mmH = 90;
-      const mmX = W - mmW - 18;
+      const mmX = canvas.width - mmW - 18;
       const mmY = 18;
       const sx = mmW / W;
       const sy = mmH / H;
@@ -1318,8 +1360,8 @@
   function setTapTargetFromEvent(e) {
     if (state !== 'playing') return;
     const rect = canvas.getBoundingClientRect();
-    const canvasX = (e.clientX - rect.left) * (W / rect.width);
-    const canvasY = (e.clientY - rect.top) * (H / rect.height);
+    const canvasX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const canvasY = (e.clientY - rect.top) * (canvas.height / rect.height);
     tapTarget = {
       x: Math.max(20, Math.min(W - 20, camX + canvasX / CAMERA_ZOOM)),
       y: Math.max(20, Math.min(H - 20, camY + canvasY / CAMERA_ZOOM)),
@@ -1341,8 +1383,15 @@
   window.addEventListener('pointerup', () => {
     canvasPointerDown = false;
   });
+  document.addEventListener('touchmove', (e) => {
+    if (state === 'playing') {
+      e.preventDefault();
+    }
+  }, { passive: false });
 
   // Boot
+  window.addEventListener('resize', resizeCanvas);
   loadStage(0);
+  resizeCanvas();
   requestAnimationFrame(loop);
 })();
