@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ミニゲーム集 | Mini Games</title>
+  <style>
+    :root {
+      --bg: #0f141b;
+      --card: #18212c;
+      --border: #2c3b4d;
+      --text: #e8eef5;
+      --muted: #8fa0b5;
+      --accent: #e5a93c;
+      --red: #c93838;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2736 0%, var(--bg) 75%);
+      color: var(--text);
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      padding: 28px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 920px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      border: 1px solid rgba(229, 169, 60, 0.45);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #46607d;
+    }
+    .card.soon {
+      opacity: 0.65;
+      border-style: dashed;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid #334559;
+      border-radius: 5px;
+      padding: 2px 8px;
+      color: #b7c6d6;
+    }
+    .card h2 {
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+    .card p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #bfd0e0;
+    }
+    .play-btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, #c93838, #9c2222);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(201, 56, 56, 0.35);
+    }
+    .play-btn:hover {
+      filter: brightness(1.1);
+    }
+    .soon-label {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px;
+      border: 1px solid #2b3a4a;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">WEB MINI GAMES</div>
+      <h1>ミニゲーム集</h1>
+      <p class="lead">PC・スマホのブラウザでそのまま遊べる自作ミニゲームコレクション</p>
+    </header>
+
+    <main class="grid">
+      <article class="card">
+        <div>
+          <div class="tags">
+            <span class="tag">ステルス脱出</span>
+            <span class="tag">PC / スマホ対応</span>
+            <span class="tag">1943年 ヴォルクタ</span>
+          </div>
+          <h2>ソ連軍からの逃亡</h2>
+          <p>
+            1943年、極寒のヴォルクタ収容所から機密文書を奪取し、ソ連軍の監視網を潜り抜けて脱出する2Dステルスゲーム。ジャガイモに注意！
+          </p>
+        </div>
+        <a class="play-btn" href="./escape-from-soviet/">プレイする →</a>
+      </article>
+
+      <article class="card soon">
+        <div>
+          <div class="tags">
+            <span class="tag">開発中</span>
+          </div>
+          <h2>次のミニゲーム（予定）</h2>
+          <p>
+            新しいミニゲームを追加予定です。お楽しみに！
+          </p>
+        </div>
+        <div class="soon-label">COMING SOON</div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

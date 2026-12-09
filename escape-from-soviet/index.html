@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ソ連軍からの逃亡 | Escape from the Soviet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <header id="hud">
+      <div class="hud-group">
+        <div class="hud-badge">
+          <span class="label">STAGE</span>
+          <span id="hud-stage" class="value">1 / 1</span>
+        </div>
+        <div class="hud-badge">
+          <span class="label">機密文書</span>
+          <span id="hud-docs" class="value">0 / 2</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-bars">
+        <div class="bar-box">
+          <span class="label">警戒度</span>
+          <div class="bar-track"><div id="bar-alert" class="bar-fill alert"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-badge">
+          <span class="label">TIME</span>
+          <span id="hud-time" class="value">00:00</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" title="サウンド切替">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="一時停止 (P)">⏸</button>
+      </div>
+    </header>
+
+    <main id="canvas-container">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+
+      <!-- Title Overlay -->
+      <section id="overlay-title" class="overlay active">
+        <div class="dossier-card">
+          <div class="stamp">TOP SECRET // 1943</div>
+          <h1>ソ連軍からの逃亡</h1>
+          <p class="subtitle">ESCAPE FROM THE SOVIET</p>
+          <p class="story">
+            極寒のシベリア収容所から機密文書を奪取し、ソ連軍の監視網・サーチライトを潜り抜けて国境の脱出地点へ辿り着け。
+          </p>
+          <div class="controls-grid">
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑↓←→</kbd> 移動</div>
+            <div><kbd>Shift</kbd> ダッシュ（足音注意）</div>
+            <div><kbd>Space</kbd> / <kbd>E</kbd> 石を投げて陽動</div>
+            <div><kbd>P</kbd> 一時停止 / <kbd>R</kbd> リトライ</div>
+          </div>
+          <div class="tips">
+            🌲 木陰や障害物に隠れて視線を遮ろう。文書を全て回収すると脱出ゲートが開く！
+          </div>
+          <button id="btn-start" class="primary-btn">脱出作戦を開始する</button>
+        </div>
+      </section>
+
+      <!-- Story Intro Overlay -->
+      <section id="overlay-story" class="overlay">
+        <div class="dossier-card story-card">
+          <div class="stamp">SIBERIAN GULAG // CELL 04</div>
+          <div class="story-scene">
+            <svg class="portrait-svg" viewBox="0 0 180 180" aria-label="白い肌のモアイ風の男">
+              <defs>
+                <linearGradient id="cellBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b131c" />
+                  <stop offset="100%" stop-color="#172534" />
+                </linearGradient>
+                <linearGradient id="moaiSkin" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#eef2f6" />
+                  <stop offset="65%" stop-color="#dde3eb" />
+                  <stop offset="100%" stop-color="#bcc6d4" />
+                </linearGradient>
+              </defs>
+              <rect width="180" height="180" rx="8" fill="url(#cellBg)" />
+              <!-- Small snowy prison window -->
+              <rect x="118" y="14" width="44" height="34" fill="#21394f" stroke="#4c647a" stroke-width="2" />
+              <line x1="140" y1="14" x2="140" y2="48" stroke="#0c131a" stroke-width="3" />
+              <line x1="118" y1="31" x2="162" y2="31" stroke="#0c131a" stroke-width="3" />
+              <circle cx="128" cy="23" r="1.5" fill="#d9ecff" />
+              <circle cx="151" cy="40" r="1.5" fill="#d9ecff" />
+              <!-- Striped prisoner uniform -->
+              <path d="M24 180 L36 132 L144 132 L156 180 Z" fill="#e6ebf0" />
+              <path d="M32 145 L148 145 L151 154 L29 154 Z" fill="#202730" />
+              <path d="M27 164 L153 164 L155 173 L25 173 Z" fill="#202730" />
+              <!-- Thick neck -->
+              <rect x="74" y="108" width="32" height="28" fill="#cbd3de" />
+              <!-- Heavy square Moai head (pale white skin) -->
+              <path d="M52 34 L128 34 L125 98 L112 118 L68 118 L55 98 Z" fill="url(#moaiSkin)" stroke="#9aa6b5" stroke-width="1.5" />
+              <!-- Deep angular cheekbone & jaw planes -->
+              <path d="M54 72 L73 84 L70 116 L56 97 Z" fill="#b4bfce" />
+              <path d="M126 72 L107 84 L110 116 L124 97 Z" fill="#9aa7b8" />
+              <!-- Prominent Moai brow ridge & deep-set eye sockets -->
+              <path d="M56 50 L124 50 L120 63 L96 63 L90 58 L84 63 L60 63 Z" fill="#8f9bad" />
+              <ellipse cx="73" cy="66" rx="8" ry="4" fill="#262e38" />
+              <ellipse cx="107" cy="66" rx="8" ry="4" fill="#262e38" />
+              <circle cx="74" cy="66" r="1.5" fill="#e8f1fa" />
+              <circle cx="108" cy="66" r="1.5" fill="#e8f1fa" />
+              <!-- Long, tall angular Moai nose -->
+              <path d="M85 56 L95 56 L99 90 L90 94 L81 90 Z" fill="#f5f8fc" />
+              <path d="M95 56 L99 90 L90 94 L92 60 Z" fill="#aeb9c9" />
+              <path d="M81 90 L90 94 L99 90" fill="none" stroke="#6f7c8e" stroke-width="2" />
+              <!-- Stoic straight Moai mouth & heavy chin -->
+              <line x1="74" y1="104" x2="106" y2="104" stroke="#4d5866" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M72 112 L108 112" stroke="#99a5b5" stroke-width="1.5" />
+              <!-- Dark cropped hair -->
+              <path d="M52 40 L128 40 L126 26 C110 20, 70 20, 54 26 Z" fill="#1e242c" />
+              <!-- Prison bars foreground -->
+              <rect x="20" y="0" width="6" height="180" fill="#0f151b" opacity="0.88" />
+              <rect x="154" y="0" width="6" height="180" fill="#0f151b" opacity="0.88" />
+            </svg>
+            <div class="story-dialogue">
+              <p id="story-text" class="story-monologue"></p>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-story-next" class="primary-btn">次へ</button>
+            <button id="btn-story-skip" class="secondary-btn">スキップ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Classified Document Overlay -->
+      <section id="overlay-doc" class="overlay">
+        <div class="dossier-card">
+          <div class="stamp red">CLASSIFIED // 1943</div>
+          <h2 id="doc-title">機密文書</h2>
+          <div class="doc-paper">
+            <p id="doc-body"></p>
+          </div>
+          <button id="btn-doc-close" class="primary-btn">閉じて行動を再開</button>
+        </div>
+      </section>
+
+      <!-- Stage Clear Overlay -->
+      <section id="overlay-clear" class="overlay">
+        <div class="dossier-card">
+          <div class="stamp green">SECTOR CLEARED</div>
+          <h2 id="clear-title">ステージ突破！</h2>
+          <p id="clear-stats" class="story"></p>
+          <button id="btn-next" class="primary-btn">次のエリアへ進む</button>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay">
+        <div class="dossier-card gameover-card">
+          <div class="stamp red">CAPTURED</div>
+          <div class="soviet-flag-wrap">
+            <svg class="soviet-flag-svg" viewBox="0 0 300 180" aria-label="ソ連国旗">
+              <rect width="300" height="180" fill="#cc1414" />
+              <defs>
+                <linearGradient id="flagShade" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25" />
+                  <stop offset="50%" stop-color="#000000" stop-opacity="0" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.45" />
+                </linearGradient>
+              </defs>
+              <rect width="300" height="180" fill="url(#flagShade)" opacity="0.25" />
+              <!-- Hollow gold-bordered star -->
+              <polygon points="55,14 58,23 67,23 60,28 63,37 55,32 47,37 50,28 43,23 52,23"
+                fill="none" stroke="#ffd700" stroke-width="2.2" />
+              <!-- Hammer and Sickle -->
+              <path d="M48,74 C60,82 74,72 72,56 C71,48 64,43 58,41 C65,46 67,54 63,62 C59,69 50,72 44,68 L38,74 L43,78 Z"
+                fill="#ffd700" />
+              <path d="M40,47 L51,38 L57,44 L51,49 L68,68 L64,72 L47,53 L43,56 Z"
+                fill="#ffd700" />
+            </svg>
+            <div class="flag-overlay-text">同志はソ連兵に捕捉された</div>
+          </div>
+          <p id="gameover-reason" class="story">任務失敗</p>
+          <button id="btn-retry" class="primary-btn">同じステージからやり直す (R)</button>
+        </div>
+      </section>
+
+      <!-- Victory / Coming Soon Overlay -->
+      <section id="overlay-victory" class="overlay">
+        <div class="dossier-card">
+          <div class="stamp green">CHAPTER 1 CLEAR</div>
+          <h2>ヴォルクタ収容所 突破！</h2>
+          <p id="victory-stats" class="story"></p>
+          <div class="coming-soon-box">
+            🚧 次回アップデート予定 🚧<br />
+            <strong>「ツンドラ地帯で軍用車を奪う編」</strong><br />
+            現在アップデート中！お楽しみに。
+          </div>
+          <button id="btn-restart" class="primary-btn">ステージ1をもう一度遊ぶ</button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay">
+        <div class="dossier-card">
+          <h2>一時停止中</h2>
+          <p class="story">作戦を一時中断しています。</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn">再開する (P)</button>
+            <button id="btn-reset-all" class="secondary-btn">タイトルへ</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
