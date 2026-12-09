@@ -6,6 +6,9 @@
   const ctx = canvas.getContext('2d');
   const W = 960;
   const H = 600;
+  let logicalW = W;
+  let logicalH = H;
+  let renderScale = 1;
 
   // HUD & Overlays
   const hudStage = document.getElementById('hud-stage');
@@ -293,21 +296,45 @@
   const CAMERA_ZOOM = 1.85;
   let camX = 0;
   let camY = 0;
+  let camLookX = 0;
+  let camLookY = 0;
 
   function updateCamera(snap = false) {
     if (!player) return;
-    const viewW = canvas.width / CAMERA_ZOOM;
-    const viewH = canvas.height / CAMERA_ZOOM;
-    const targetX = viewW >= W
-      ? (W - viewW) / 2
-      : Math.max(0, Math.min(W - viewW, player.x - viewW / 2));
-    const targetY = viewH >= H
-      ? (H - viewH) / 2
-      : Math.max(0, Math.min(H - viewH, player.y - viewH / 2));
+    const viewW = logicalW / CAMERA_ZOOM;
+    const viewH = logicalH / CAMERA_ZOOM;
+    const lookDist = Math.min(viewW, viewH) * 0.16;
+    let wantLookX = 0;
+    let wantLookY = 0;
+
+    if (tapTarget) {
+      const dx = tapTarget.x - player.x;
+      const dy = tapTarget.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) {
+        wantLookX = (dx / dist) * lookDist;
+        wantLookY = (dy / dist) * lookDist;
+      }
+    } else if (
+      keys['KeyW'] || keys['ArrowUp'] ||
+      keys['KeyS'] || keys['ArrowDown'] ||
+      keys['KeyA'] || keys['ArrowLeft'] ||
+      keys['KeyD'] || keys['ArrowRight']
+    ) {
+      wantLookX = Math.cos(player.angle) * lookDist;
+      wantLookY = Math.sin(player.angle) * lookDist;
+    }
+
     if (snap) {
-      camX = targetX;
-      camY = targetY;
+      camLookX = wantLookX;
+      camLookY = wantLookY;
+      camX = player.x - viewW / 2 + camLookX;
+      camY = player.y - viewH / 2 + camLookY;
     } else {
+      camLookX += (wantLookX - camLookX) * 0.08;
+      camLookY += (wantLookY - camLookY) * 0.08;
+      const targetX = player.x - viewW / 2 + camLookX;
+      const targetY = player.y - viewH / 2 + camLookY;
       camX += (targetX - camX) * 0.14;
       camY += (targetY - camY) * 0.14;
     }
@@ -315,34 +342,42 @@
 
   function resizeCanvas() {
     const isMobileLayout = window.matchMedia('(pointer: coarse), (max-width: 900px)').matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
     if (!isMobileLayout || !canvasContainer) {
-      if (canvas.width !== W || canvas.height !== H) {
-        canvas.width = W;
-        canvas.height = H;
+      logicalW = W;
+      logicalH = H;
+      const nextW = Math.round(logicalW * dpr);
+      const nextH = Math.round(logicalH * dpr);
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW;
+        canvas.height = nextH;
       }
+      renderScale = canvas.width / logicalW;
     } else {
       const rect = canvasContainer.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         const aspect = rect.height / rect.width;
         const baseShort = 520;
-        let nextW;
-        let nextH;
         if (rect.width <= rect.height) {
-          nextW = baseShort;
-          nextH = Math.round(nextW * aspect);
+          logicalW = baseShort;
+          logicalH = Math.round(logicalW * aspect);
         } else {
-          nextH = baseShort;
-          nextW = Math.round(nextH / aspect);
+          logicalH = baseShort;
+          logicalW = Math.round(logicalH / aspect);
         }
+        const nextW = Math.max(1, Math.round(rect.width * dpr));
+        const nextH = Math.max(1, Math.round(rect.height * dpr));
         if (canvas.width !== nextW || canvas.height !== nextH) {
           canvas.width = nextW;
           canvas.height = nextH;
         }
+        renderScale = canvas.width / logicalW;
       }
     }
     for (const s of snow) {
-      s.x = Math.random() * canvas.width;
-      s.y = Math.random() * canvas.height;
+      s.x = Math.random() * logicalW;
+      s.y = Math.random() * logicalH;
     }
     updateCamera(true);
   }
@@ -578,10 +613,10 @@
     for (const s of snow) {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      if (s.x < 0) s.x += canvas.width;
-      if (s.y > canvas.height) {
-        s.y -= canvas.height;
-        s.x = Math.random() * canvas.width;
+      if (s.x < 0) s.x += logicalW;
+      if (s.y > logicalH) {
+        s.y -= logicalH;
+        s.x = Math.random() * logicalW;
       }
     }
 
@@ -885,13 +920,19 @@
   }
 
   function render() {
-    // Snowy Ground
-    ctx.fillStyle = '#1b2631';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+
+    // Outer void background
+    ctx.fillStyle = '#0c1117';
+    ctx.fillRect(0, 0, logicalW, logicalH);
 
     ctx.save();
     ctx.scale(CAMERA_ZOOM, CAMERA_ZOOM);
     ctx.translate(-camX, -camY);
+
+    // Snowy Ground
+    ctx.fillStyle = '#1b2631';
+    ctx.fillRect(0, 0, W, H);
 
     // Subtle snow grid / ground texture
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
@@ -1178,7 +1219,7 @@
       // Compact Minimap (top-right)
       const mmW = 144;
       const mmH = 90;
-      const mmX = canvas.width - mmW - 18;
+      const mmX = logicalW - mmW - 18;
       const mmY = 18;
       const sx = mmW / W;
       const sy = mmH / H;
@@ -1360,8 +1401,8 @@
   function setTapTargetFromEvent(e) {
     if (state !== 'playing') return;
     const rect = canvas.getBoundingClientRect();
-    const canvasX = (e.clientX - rect.left) * (canvas.width / rect.width);
-    const canvasY = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const canvasX = (e.clientX - rect.left) * (logicalW / rect.width);
+    const canvasY = (e.clientY - rect.top) * (logicalH / rect.height);
     tapTarget = {
       x: Math.max(20, Math.min(W - 20, camX + canvasX / CAMERA_ZOOM)),
       y: Math.max(20, Math.min(H - 20, camY + canvasY / CAMERA_ZOOM)),
