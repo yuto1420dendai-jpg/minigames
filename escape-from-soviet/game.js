@@ -41,11 +41,99 @@
   const victoryStats = document.getElementById('victory-stats');
   const btnSound = document.getElementById('btn-sound');
 
-  // Audio Engine (Web Audio API)
+  // Audio Engine (Web Audio API) - Score: National Anthem of the USSR (SIMPLE)
+  const SOVIET_ANTHEM_RH = [
+    [70, 3.0], [null, 0.5], [70, 0.5],
+    [75, 1.0], [70, 0.75], [72, 0.25], [74, 1.0], [67, 0.5], [67, 0.5],
+    [72, 1.0], [70, 0.75], [68, 0.25], [70, 1.0], [63, 0.5], [63, 0.5],
+    [65, 1.0], [65, 0.75], [67, 0.25], [68, 1.0], [68, 0.75], [70, 0.25],
+    [72, 1.0], [74, 1.0], [75, 1.5], [70, 0.5],
+    [79, 1.0], [77, 0.75], [75, 0.25], [77, 1.0], [74, 0.5], [70, 0.5],
+    [75, 1.0], [74, 0.75], [72, 0.25], [74, 1.0], [67, 0.5], [67, 0.5],
+    [72, 1.0], [70, 0.75], [68, 0.25], [70, 1.0], [63, 0.75], [63, 0.25],
+    [75, 1.0], [74, 0.75], [72, 0.25], [70, 1.0], [null, 1.0],
+    [79, 2.0], [77, 0.5], [75, 0.5], [74, 0.5], [75, 0.5],
+    [77, 1.5], [70, 0.5], [70, 0.5], [72, 0.5], [74, 0.5], [75, 0.5],
+    [75, 2.0], [74, 0.5], [72, 0.5], [71, 0.5], [72, 0.5],
+    [74, 1.5], [67, 0.5], [67, 0.5], [69, 0.5], [71, 0.5], [72, 0.5],
+    [75, 1.0], [74, 0.75], [75, 0.25], [77, 1.0], [74, 0.75], [75, 0.25],
+    [77, 1.0], [74, 0.5], [75, 0.5], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3],
+    [79, 2.0], [77, 0.5], [75, 0.5], [74, 0.5], [75, 0.5],
+    [77, 1.5], [70, 0.5], [75, 2.0],
+    [79, 2.0], [77, 0.5], [75, 0.5], [74, 0.5], [75, 0.5],
+    [77, 1.5], [70, 0.5], [75, 2.0],
+    [75, 1.0], [70, 0.75], [72, 0.25], [74, 1.0], [67, 0.5], [67, 0.5],
+    [72, 1.0], [70, 0.75], [68, 0.25], [70, 1.0], [63, 0.5], [63, 0.5],
+    [65, 1.0], [65, 0.75], [67, 0.25], [68, 1.0], [68, 0.75], [70, 0.25],
+    [72, 1.0], [74, 1.0], [75, 1.5], [70, 0.5],
+    [79, 1.0], [77, 0.75], [75, 0.25], [77, 1.0], [74, 0.5], [70, 0.5],
+    [75, 1.0], [74, 0.75], [72, 0.25], [74, 1.0], [67, 0.5], [67, 0.5],
+    [72, 1.0], [70, 0.75], [68, 0.25], [70, 1.0], [63, 0.75], [63, 0.25],
+    [75, 1.0], [74, 0.75], [72, 0.25], [70, 1.0], [null, 1.0],
+    [79, 2.0], [77, 0.5], [75, 0.5], [74, 0.5], [75, 0.5],
+    [77, 1.5], [70, 0.5], [70, 0.5], [72, 0.5], [74, 0.5], [75, 0.5],
+    [75, 2.0], [74, 0.5], [72, 0.5], [71, 0.5], [72, 0.5],
+    [74, 1.5], [67, 0.5], [67, 0.5], [69, 0.5], [71, 0.5], [72, 0.5],
+    [75, 1.0], [74, 0.75], [75, 0.25], [77, 1.0], [74, 0.75], [75, 0.25],
+    [77, 1.0], [74, 0.5], [75, 0.5], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3], [77, 1 / 3],
+    [79, 2.0], [77, 0.5], [75, 0.5], [74, 0.5], [75, 0.5],
+    [77, 1.5], [70, 0.5], [75, 2.0],
+    [79, 2.0], [77, 0.5], [75, 0.5], [74, 0.5], [75, 0.5],
+    [77, 1.5], [70, 0.5], [75, 2.0],
+    [79, 1.0], [77, 1.0], [75, 1.0], [74, 0.75], [75, 0.25],
+    [[70, 77], 2.0], [[75, 79], 1.0], [[77, 80], 1.0],
+    [[75, 82], 5.0],
+  ];
+
+  const SOVIET_ANTHEM_LH = [
+    [51, 4.0],
+    [51, 1.0], [51, 2.0], [51, 1.0],
+    [56, 1.0], [56, 2.0], [56, 1.0],
+    [53, 1.0], [53, 2.0], [53, 1.0],
+    [48, 1.0], [48, 0.5], [46, 0.5], [43, 0.5], [55, 0.5], [53, 0.5], [51, 0.5],
+    [46, 1.0], [51, 1.0], [55, 1.5], [53, 0.5],
+    [48, 1.0], [50, 1.0], [51, 1.5], [50, 0.5],
+    [51, 1.0], [51, 1.0], [51, 2.0],
+    [51, 2.0], [55, 0.5], [53, 0.5], [51, 0.5], [50, 0.5],
+    [48, 0.5], [47, 0.5], [48, 0.5], [50, 0.5], [51, 1.0], [53, 1.0],
+    [46, 1.0], [46, 0.5], [53, 0.5], [46, 1.0], [46, 0.5], [44, 0.5],
+    [43, 0.5], [41, 0.5], [43, 0.5], [46, 0.5], [48, 2.0],
+    [43, 0.5], [43, 0.5], [44, 0.5], [46, 0.5], [48, 1.0], [50, 0.5], [43, 0.5],
+    [48, 1.5], [50, 0.5], [51, 0.5], [55, 1.5],
+    [50, 1.5], [46, 0.5], [53, 0.5], [51, 0.5], [50, 0.5], [48, 0.5],
+    [46, 1.5], [43, 0.25], [44, 0.25], [46, 1.0], [51, 1.0],
+    [48, 0.5], [47, 0.5], [48, 0.5], [50, 0.5], [51, 0.5], [50, 0.5], [48, 0.5], [46, 0.5],
+    [51, 1.5], [43, 0.25], [44, 0.25], [46, 2.0],
+    [48, 1.0], [43, 0.5], [44, 0.5], [51, 1.0], [50, 1.0],
+    [51, 1.0], [51, 2.0], [51, 1.0],
+    [56, 1.0], [56, 2.0], [56, 1.0],
+    [53, 1.0], [53, 2.0], [53, 1.0],
+    [48, 1.0], [48, 0.5], [46, 0.5], [43, 0.5], [55, 0.5], [53, 0.5], [51, 0.5],
+    [46, 1.0], [51, 1.0], [55, 1.5], [53, 0.5],
+    [48, 1.0], [50, 1.0], [51, 1.5], [50, 0.5],
+    [51, 1.0], [51, 1.0], [51, 2.0],
+    [51, 2.0], [55, 0.5], [53, 0.5], [51, 0.5], [50, 0.5],
+    [48, 0.5], [47, 0.5], [48, 0.5], [50, 0.5], [51, 1.0], [53, 1.0],
+    [46, 1.0], [46, 0.5], [53, 0.5], [46, 1.0], [46, 0.5], [44, 0.5],
+    [43, 0.5], [41, 0.5], [43, 0.5], [46, 0.5], [48, 2.0],
+    [43, 0.5], [43, 0.5], [44, 0.5], [46, 0.5], [48, 1.0], [50, 0.5], [43, 0.5],
+    [48, 1.5], [50, 0.5], [51, 0.5], [55, 1.5],
+    [50, 1.5], [46, 0.5], [53, 0.5], [51, 0.5], [50, 0.5], [48, 0.5],
+    [46, 1.5], [43, 0.25], [44, 0.25], [46, 1.0], [51, 1.0],
+    [48, 0.5], [47, 0.5], [48, 0.5], [50, 0.5], [51, 0.5], [50, 0.5], [48, 0.5], [46, 0.5],
+    [51, 1.5], [43, 0.25], [44, 0.25], [46, 2.0],
+    [51, 1.5], [43, 0.25], [44, 0.25], [46, 2.0],
+    [55, 1.0], [53, 1.0], [51, 2.0],
+    [46, 2.0], [46, 1.0], [48, 1.0],
+    [[39, 51], 5.0],
+  ];
+
   class SoundEngine {
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.bgmBus = null;
+      this.bgmOscs = [];
     }
     init() {
       if (!this.ctx) {
@@ -55,6 +143,76 @@
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => { });
       }
+    }
+    stopBgm() {
+      for (const osc of this.bgmOscs) {
+        try { osc.stop(); } catch (_) { }
+        try { osc.disconnect(); } catch (_) { }
+      }
+      this.bgmOscs = [];
+      if (this.bgmBus) {
+        try { this.bgmBus.disconnect(); } catch (_) { }
+        this.bgmBus = null;
+      }
+    }
+    scheduleTrack(notes, startTime, secPerBeat, dest, { wave, gainLevel, gateRatio }) {
+      let t = startTime;
+      for (const [pitchOrChord, beats] of notes) {
+        const total = beats * secPerBeat;
+        if (pitchOrChord !== null) {
+          const pitches = Array.isArray(pitchOrChord) ? pitchOrChord : [pitchOrChord];
+          const gate = Math.max(0.05, total * gateRatio);
+          const perVoiceGain = gainLevel / pitches.length;
+
+          const noteGain = this.ctx.createGain();
+          noteGain.gain.setValueAtTime(0.0001, t);
+          noteGain.gain.linearRampToValueAtTime(perVoiceGain, t + 0.035);
+          noteGain.gain.setValueAtTime(perVoiceGain * 0.85, t + Math.max(0.04, gate - 0.05));
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, t + gate);
+          noteGain.connect(dest);
+
+          for (const midi of pitches) {
+            const freq = 440 * Math.pow(2, (midi - 69) / 12);
+            const osc = this.ctx.createOscillator();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, t);
+            osc.connect(noteGain);
+            osc.start(t);
+            osc.stop(t + gate + 0.02);
+            this.bgmOscs.push(osc);
+          }
+        }
+        t += total;
+      }
+    }
+    playSovietAnthem(delaySec = 0.35) {
+      this.init();
+      this.stopBgm();
+      if (this.muted || !this.ctx) return;
+
+      const bus = this.ctx.createGain();
+      bus.gain.setValueAtTime(1.0, this.ctx.currentTime);
+      bus.connect(this.ctx.destination);
+      this.bgmBus = bus;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1750, this.ctx.currentTime);
+      filter.connect(bus);
+
+      const secPerBeat = 60 / 76;
+      const startTime = this.ctx.currentTime + delaySec;
+
+      this.scheduleTrack(SOVIET_ANTHEM_RH, startTime, secPerBeat, filter, {
+        wave: 'sawtooth',
+        gainLevel: 0.11,
+        gateRatio: 0.92,
+      });
+      this.scheduleTrack(SOVIET_ANTHEM_LH, startTime, secPerBeat, filter, {
+        wave: 'triangle',
+        gainLevel: 0.12,
+        gateRatio: 0.90,
+      });
     }
     play(freq, duration, type = 'sine', vol = 0.12, slideTo = null) {
       if (this.muted || !this.ctx) return;
@@ -417,6 +575,7 @@
   }
 
   function loadStage(idx) {
+    sfx.stopBgm();
     stageIdx = idx;
     const def = STAGES[idx];
     stageTime = 0;
@@ -595,6 +754,7 @@
   function triggerGameOver(reason) {
     state = 'gameover';
     sfx.caught();
+    sfx.playSovietAnthem(0.35);
     gameoverReason.textContent = reason;
     showOverlay('gameover');
   }
@@ -1325,6 +1485,7 @@
 
   // Event Listeners
   window.addEventListener('keydown', (e) => {
+    sfx.init();
     keys[e.code] = true;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
@@ -1453,6 +1614,7 @@
   btnSound.addEventListener('click', () => {
     sfx.init();
     sfx.muted = !sfx.muted;
+    if (sfx.muted) sfx.stopBgm();
     btnSound.textContent = sfx.muted ? '🔇' : '🔊';
   });
 
