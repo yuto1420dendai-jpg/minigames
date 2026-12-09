@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ソ連軍からの逃亡 | Escape from the Soviet</title>
+  <title>軍からの逃亡 | Escape from the Soviet</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <div id="game-wrapper">
     <header id="hud">
@@ -23,7 +25,9 @@
       <div class="hud-group hud-bars">
         <div class="bar-box">
           <span class="label">警戒度</span>
-          <div class="bar-track"><div id="bar-alert" class="bar-fill alert"></div></div>
+          <div class="bar-track">
+            <div id="bar-alert" class="bar-fill alert"></div>
+          </div>
         </div>
       </div>
 
@@ -56,7 +60,7 @@
             <div><kbd>P</kbd> 一時停止 / <kbd>R</kbd> リトライ</div>
           </div>
           <div class="tips">
-            🌲 木陰や障害物に隠れて視線を遮ろう。文書を全て回収すると脱出ゲートが開く！
+            ジャガイモを避けて、文書を集めて出口にたどり着け！
           </div>
           <button id="btn-start" class="primary-btn">脱出作戦を開始する</button>
         </div>
@@ -93,7 +97,8 @@
               <!-- Thick neck -->
               <rect x="74" y="108" width="32" height="28" fill="#cbd3de" />
               <!-- Heavy square Moai head (pale white skin) -->
-              <path d="M52 34 L128 34 L125 98 L112 118 L68 118 L55 98 Z" fill="url(#moaiSkin)" stroke="#9aa6b5" stroke-width="1.5" />
+              <path d="M52 34 L128 34 L125 98 L112 118 L68 118 L55 98 Z" fill="url(#moaiSkin)" stroke="#9aa6b5"
+                stroke-width="1.5" />
               <!-- Deep angular cheekbone & jaw planes -->
               <path d="M54 72 L73 84 L70 116 L56 97 Z" fill="#b4bfce" />
               <path d="M126 72 L107 84 L110 116 L124 97 Z" fill="#9aa7b8" />
@@ -135,6 +140,44 @@
           <div class="doc-paper">
             <p id="doc-body"></p>
           </div>
+          <div id="doc-reaction" class="doc-reaction">
+            <svg class="portrait-svg doc-portrait" viewBox="0 0 180 180" aria-label="白い肌のモアイ風の男">
+              <defs>
+                <linearGradient id="docCellBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b131c" />
+                  <stop offset="100%" stop-color="#172534" />
+                </linearGradient>
+                <linearGradient id="docMoaiSkin" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#eef2f6" />
+                  <stop offset="65%" stop-color="#dde3eb" />
+                  <stop offset="100%" stop-color="#bcc6d4" />
+                </linearGradient>
+              </defs>
+              <rect width="180" height="180" rx="8" fill="url(#docCellBg)" />
+              <path d="M24 180 L36 132 L144 132 L156 180 Z" fill="#e6ebf0" />
+              <path d="M32 145 L148 145 L151 154 L29 154 Z" fill="#202730" />
+              <path d="M27 164 L153 164 L155 173 L25 173 Z" fill="#202730" />
+              <rect x="74" y="108" width="32" height="28" fill="#cbd3de" />
+              <path d="M52 34 L128 34 L125 98 L112 118 L68 118 L55 98 Z" fill="url(#docMoaiSkin)" stroke="#9aa6b5"
+                stroke-width="1.5" />
+              <path d="M54 72 L73 84 L70 116 L56 97 Z" fill="#b4bfce" />
+              <path d="M126 72 L107 84 L110 116 L124 97 Z" fill="#9aa7b8" />
+              <path d="M56 50 L124 50 L120 63 L96 63 L90 58 L84 63 L60 63 Z" fill="#8f9bad" />
+              <ellipse cx="73" cy="66" rx="8" ry="4" fill="#262e38" />
+              <ellipse cx="107" cy="66" rx="8" ry="4" fill="#262e38" />
+              <circle cx="74" cy="66" r="1.5" fill="#e8f1fa" />
+              <circle cx="108" cy="66" r="1.5" fill="#e8f1fa" />
+              <path d="M85 56 L95 56 L99 90 L90 94 L81 90 Z" fill="#f5f8fc" />
+              <path d="M95 56 L99 90 L90 94 L92 60 Z" fill="#aeb9c9" />
+              <path d="M81 90 L90 94 L99 90" fill="none" stroke="#6f7c8e" stroke-width="2" />
+              <line x1="74" y1="104" x2="106" y2="104" stroke="#4d5866" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M72 112 L108 112" stroke="#99a5b5" stroke-width="1.5" />
+              <path d="M52 40 L128 40 L126 26 C110 20, 70 20, 54 26 Z" fill="#1e242c" />
+            </svg>
+            <div class="doc-speech">
+              <p id="doc-comment"></p>
+            </div>
+          </div>
           <button id="btn-doc-close" class="primary-btn">閉じて行動を再開</button>
         </div>
       </section>
@@ -165,15 +208,15 @@
               </defs>
               <rect width="300" height="180" fill="url(#flagShade)" opacity="0.25" />
               <!-- Hollow gold-bordered star -->
-              <polygon points="55,14 58,23 67,23 60,28 63,37 55,32 47,37 50,28 43,23 52,23"
-                fill="none" stroke="#ffd700" stroke-width="2.2" />
+              <polygon points="55,14 58,23 67,23 60,28 63,37 55,32 47,37 50,28 43,23 52,23" fill="none" stroke="#ffd700"
+                stroke-width="2.2" />
               <!-- Hammer and Sickle -->
-              <path d="M48,74 C60,82 74,72 72,56 C71,48 64,43 58,41 C65,46 67,54 63,62 C59,69 50,72 44,68 L38,74 L43,78 Z"
+              <path
+                d="M48,74 C60,82 74,72 72,56 C71,48 64,43 58,41 C65,46 67,54 63,62 C59,69 50,72 44,68 L38,74 L43,78 Z"
                 fill="#ffd700" />
-              <path d="M40,47 L51,38 L57,44 L51,49 L68,68 L64,72 L47,53 L43,56 Z"
-                fill="#ffd700" />
+              <path d="M40,47 L51,38 L57,44 L51,49 L68,68 L64,72 L47,53 L43,56 Z" fill="#ffd700" />
             </svg>
-            <div class="flag-overlay-text">同志はソ連兵に捕捉された</div>
+            <div class="flag-overlay-text">同志は捕捉された</div>
           </div>
           <p id="gameover-reason" class="story">任務失敗</p>
           <button id="btn-retry" class="primary-btn">同じステージからやり直す (R)</button>
@@ -212,4 +255,5 @@
 
   <script src="game.js"></script>
 </body>
+
 </html>

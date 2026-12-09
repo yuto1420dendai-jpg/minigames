@@ -28,6 +28,8 @@
 
   const docTitle = document.getElementById('doc-title');
   const docBody = document.getElementById('doc-body');
+  const docReaction = document.getElementById('doc-reaction');
+  const docComment = document.getElementById('doc-comment');
   const btnDocClose = document.getElementById('btn-doc-close');
 
   const storyText = document.getElementById('story-text');
@@ -119,13 +121,15 @@
           x: 245,
           y: 90,
           title: '指令書1 // 1943年 冬',
-          body: '「ドンバス炭田の喪失に伴い、ヴォルクタ第4炭鉱の採掘ノルマを倍増せよ。」\n\n……死ぬまで石炭を掘らさせる気か...?',
+          body: '「ドンバス炭田の喪失に伴い、ヴォルクタ第4炭鉱の採掘ノルマを倍増せよ。」',
+          comment: '……死ぬまで石炭を掘らさせる気か……？',
         },
         {
           x: 705,
           y: 530,
           title: '指令書2',
-          body: '「脱走者発生。ただちに捕捉せよ。またツンドラ補給路に軍用トラックが到着したので速やかに物資を受け取るように。」\n\n……この陸の孤島ヴォルクタから出るには軍用車を奪うしかないか...。',
+          body: '「脱走者発生。ただちに捕捉せよ。またツンドラ補給路に軍用トラックが到着したので速やかに物資を受け取るように。」',
+          comment: '……この陸の孤島ヴォルクタから出るには、軍用車を奪うしかないか……。',
         },
       ],
       potatoes: [
@@ -443,6 +447,7 @@
       y: d.y,
       title: d.title || '機密文書',
       body: d.body || '',
+      comment: d.comment || '',
       collected: false,
       pulse: Math.random() * Math.PI * 2,
     }));
@@ -713,6 +718,8 @@
         state = 'doc';
         docTitle.textContent = d.title;
         docBody.textContent = d.body;
+        if (docComment) docComment.textContent = d.comment;
+        if (docReaction) docReaction.style.display = d.comment ? 'flex' : 'none';
         updateHUD();
         showOverlay('doc');
         return;
@@ -1131,51 +1138,103 @@
       }
     }
 
-    // Player (Pale Moai-faced Prisoner)
+    // Player (Pale Moai-faced Slav Prisoner)
     if (player) {
       ctx.save();
       ctx.translate(player.x, player.y);
-      ctx.rotate(player.angle);
       ctx.globalAlpha = player.inBush ? 0.55 : 1;
 
-      // Striped prisoner uniform shoulders
-      ctx.fillStyle = '#e6ebf0';
+      // Subtle facing direction indicator on the ground
+      ctx.save();
+      ctx.rotate(player.angle);
+      ctx.fillStyle = 'rgba(97, 194, 247, 0.55)';
       ctx.beginPath();
-      ctx.roundRect(-8, -13, 15, 26, 5);
-      ctx.fill();
-      ctx.fillStyle = '#20262e';
-      ctx.fillRect(-7, -9, 13, 3.5);
-      ctx.fillRect(-7, -1.5, 13, 3.5);
-      ctx.fillRect(-7, 6, 13, 3.5);
-      ctx.strokeStyle = '#151a20';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(-8, -13, 15, 26, 5);
-      ctx.stroke();
-
-      // Pale white square Moai head
-      ctx.fillStyle = '#eef2f6';
-      ctx.strokeStyle = '#9aa6b5';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(-7, -7, 14, 14, 3);
-      ctx.fill();
-      ctx.stroke();
-
-      // Dark cropped hair at back
-      ctx.fillStyle = '#1e242c';
-      ctx.fillRect(-7, -6.5, 5, 13);
-
-      // Prominent angular Moai nose pointing forward
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#8b97a6';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(4, -2.5);
-      ctx.lineTo(12, 0);
-      ctx.lineTo(4, 2.5);
+      ctx.moveTo(18, 0);
+      ctx.lineTo(12, -4);
+      ctx.lineTo(12, 4);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
+
+      const facing = Math.cos(player.angle) < -0.15 ? -1 : 1;
+      ctx.scale(facing, 1);
+
+      // Striped prisoner uniform torso
+      ctx.fillStyle = '#e6ebf0';
+      ctx.beginPath();
+      ctx.roundRect(-10, 3, 20, 10, 4);
+      ctx.fill();
+      ctx.fillStyle = '#20262e';
+      ctx.fillRect(-9, 6, 18, 2.2);
+      ctx.fillRect(-9, 10, 18, 2);
+      ctx.strokeStyle = '#151a20';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-10, 3, 20, 10, 4);
+      ctx.stroke();
+
+      // Heavy square pale Moai head
+      ctx.fillStyle = '#eef2f6';
+      ctx.strokeStyle = '#8b97a6';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-8, -14);
+      ctx.lineTo(8, -14);
+      ctx.lineTo(7.5, 2);
+      ctx.lineTo(4.5, 6);
+      ctx.lineTo(-4.5, 6);
+      ctx.lineTo(-7.5, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Cheek shadow plane
+      ctx.fillStyle = '#bcc6d4';
+      ctx.beginPath();
+      ctx.moveTo(-7.5, -5);
+      ctx.lineTo(-3.5, -2);
+      ctx.lineTo(-4.2, 5.5);
+      ctx.lineTo(-7, 1.8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dark cropped hair
+      ctx.fillStyle = '#1e242c';
+      ctx.beginPath();
+      ctx.roundRect(-8.5, -16, 17, 4.5, 2);
+      ctx.fill();
+
+      // Prominent Moai brow ridge
+      ctx.fillStyle = '#8f9bad';
+      ctx.fillRect(-6.5, -10, 13, 3);
+
+      // Deep-set eye sockets
+      ctx.fillStyle = '#262e38';
+      ctx.beginPath();
+      ctx.ellipse(-2.5, -6, 2.2, 1.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(4, -6, 2.2, 1.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Long angular Moai nose (shifted slightly toward facing side)
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#6f7c8e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(2.5, -8);
+      ctx.lineTo(4.5, -0.5);
+      ctx.lineTo(1.2, 0.8);
+      ctx.lineTo(-0.5, -0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Stoic straight mouth
+      ctx.strokeStyle = '#4d5866';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, 3);
+      ctx.lineTo(3.8, 3);
       ctx.stroke();
 
       ctx.restore();
