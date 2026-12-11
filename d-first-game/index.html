@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tのぼうけん</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-app">
+    <header class="top-bar">
+      <h1 class="game-title">Tのぼうけん</h1>
+      <div class="top-actions">
+        <button id="soundToggleBtn" class="ui-btn" type="button" aria-label="サウンド切り替え">
+          🔊 音: ON
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+      <!-- スタート画面オーバーレイ -->
+      <section id="titleOverlay" class="overlay">
+        <div class="overlay-card">
+          <p class="subtitle">2D 横スクロールアクション</p>
+          <h2 class="overlay-heading">Tのぼうけん</h2>
+          <p class="goal-text">
+            穴や敵を避けながら右へ進み、<br />
+            ステージ右端のゴールフラッグを目指そう！
+          </p>
+
+          <div class="controls-guide">
+            <div class="guide-row">
+              <span class="key-badge">← →</span> または <span class="key-badge">A D</span>
+              <span>左右移動</span>
+            </div>
+            <div class="guide-row">
+              <span class="key-badge">Space</span> / <span class="key-badge">↑</span> / <span class="key-badge">W</span>
+              <span>ジャンプ（敵を上から踏める！）</span>
+            </div>
+            <div class="guide-row">
+              <span class="key-badge">Shift</span>
+              <span>押しながら移動でダッシュ</span>
+            </div>
+          </div>
+
+          <button id="startBtn" class="primary-btn" type="button">
+            ▶ スタート
+          </button>
+        </div>
+      </section>
+
+      <!-- クリア / ゲームオーバー画面オーバーレイ -->
+      <section id="resultOverlay" class="overlay hidden">
+        <div class="overlay-card">
+          <p id="resultSub" class="subtitle"></p>
+          <h2 id="resultHeading" class="overlay-heading"></h2>
+
+          <div class="result-stats">
+            <div class="stat-item">
+              <span class="stat-label">スコア</span>
+              <span id="resultScore" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">タイム</span>
+              <span id="resultTime" class="stat-value">0秒</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">コイン</span>
+              <span id="resultCoins" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <div class="result-buttons">
+            <button id="retryBtn" class="primary-btn" type="button">
+              もう一回遊ぶ
+            </button>
+            <button id="quitBtn" class="secondary-btn" type="button">
+              ゲームを終了
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- スマホ・マウス両対応の画面上コントローラー -->
+    <section class="touch-controls" aria-label="画面操作ボタン">
+      <div class="touch-group">
+        <button id="btnLeft" class="pad-btn" type="button" aria-label="左に移動">◀</button>
+        <button id="btnRight" class="pad-btn" type="button" aria-label="右に移動">▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="btnDash" class="action-btn dash-btn" type="button" aria-label="ダッシュ">ダッシュ</button>
+        <button id="btnJump" class="action-btn jump-btn" type="button" aria-label="ジャンプ">ジャンプ</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

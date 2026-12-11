@@ -11,5 +11,4 @@ PC・スマートフォンのブラウザでそのまま遊べる自作ミニゲ
 | ゲーム名 | ジャンル | プレイURL |
 | --- | --- | --- |
 | **ソ連軍からの逃亡** | 2Dステルス脱出 | [./escape-from-soviet/](https://yuto1420dendai-jpg.github.io/minigames/escape-from-soviet/) |
-
-新しいゲームを追加する場合は、リポジトリ直下に新しいゲーム用フォルダを作成し、トップの `index.html` にリンクカードを追加して `main` ブランチへプッシュしてください。
+| **Tのぼうけん** | 2D横スクロールアクション | [./d-first-game/](https://yuto1420dendai-jpg.github.io/minigames/d-first-game/) |
